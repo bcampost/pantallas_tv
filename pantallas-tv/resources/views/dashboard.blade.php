@@ -3,97 +3,66 @@
         <div class="text-gray-800 font-semibold">Dashboard</div>
     </x-slot>
 
-    @php
-        $thresholdSeconds = 90;
-
-        $fmt = function ($sec) {
-            $sec = max(0, (int)$sec);
-            $h = intdiv($sec, 3600);
-            $m = intdiv($sec % 3600, 60);
-            $s = $sec % 60;
-            return sprintf('%02d:%02d:%02d', $h, $m, $s);
-        };
-    @endphp
-
     <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-2xl overflow-hidden">
+        <div class="mx-auto w-full px-4 sm:px-6 lg:px-10">
+            <div class="bg-white shadow-soft sm:rounded-2xl overflow-hidden">
                 <div class="p-6">
-                    <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-start justify-between gap-4">
                         <div>
-                            <div class="text-lg font-semibold text-gray-900">Estado de pantallas</div>
-                            <div class="text-sm text-gray-600">
-                                Se actualiza automáticamente cada 3 segundos.
-                                <span class="ml-2 text-gray-500" id="lastUpdated">Actualizado: —</span>
-                            </div>
+                            <div class="text-lg font-semibold text-oxford-950">Estado de pantallas</div>
+                            <div class="mt-1 text-sm text-mist-600">Actualización en vivo (cada 3 segundos).</div>
                         </div>
 
-                        <a href="{{ route('admin.branches.index') }}"
-                           class="inline-flex items-center rounded-xl bg-black/5 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-black/10">
-                            Administrar sucursales
-                        </a>
+                        <div class="flex items-center gap-3">
+                            <div id="lastUpdated" class="text-sm text-mist-600">
+                                Actualizado: <span class="font-semibold text-oxford-950">{{ now()->format('Y-m-d H:i:s') }}</span>
+                            </div>
+
+                            <a href="{{ route('admin.branches.index') }}" class="ui-btn-soft">
+                                Administrar sucursales
+                            </a>
+                        </div>
                     </div>
 
-                    <div class="overflow-x-auto rounded-xl border border-gray-200">
-                        <table class="min-w-full text-sm">
-                            <thead class="bg-gray-50">
-                                <tr class="text-left text-gray-600 border-b">
-                                    <th class="py-3 px-4">Código</th>
-                                    <th class="py-3 px-4">Sucursal</th>
-                                    <th class="py-3 px-4">Estado</th>
-                                    <th class="py-3 px-4">Tiempo en línea</th>
-                                    <th class="py-3 px-4">Conexión inicial</th>
-                                    <th class="py-3 px-4">Última señal</th>
-                                    <th class="py-3 px-4">Última desconexión</th>
-                                    <th class="py-3 px-4">Reproduciendo</th>
-                                    <th class="py-3 px-4">Player</th>
-                                </tr>
-                            </thead>
-
-                            <tbody class="divide-y bg-white" id="branchesTbody">
-                                {{-- Fallback render server (por si JS falla) --}}
-                                @forelse(($branches ?? []) as $b)
-                                    @php
-                                        $online = $b->last_seen_at && \Carbon\Carbon::parse($b->last_seen_at)->gt(now()->subSeconds($thresholdSeconds));
-                                        $base = (int)($b->total_online_seconds ?? 0);
-                                        $extra = ($online && $b->last_online_started_at)
-                                            ? \Carbon\Carbon::parse($b->last_online_started_at)->diffInSeconds(now())
-                                            : 0;
-                                        $approx = $base + $extra;
-
-                                        $playerUrl = url('/s/'.$b->code);
-                                    @endphp
-
-                                    <tr class="hover:bg-gray-50">
-                                        <td class="py-3 px-4 font-medium text-gray-900">{{ $b->code }}</td>
-                                        <td class="py-3 px-4">{{ $b->name }}</td>
-
-                                        <td class="py-3 px-4">
-                                            @if($online)
-                                                <span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-800">Online</span>
-                                            @else
-                                                <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-700">Offline</span>
-                                            @endif
-                                        </td>
-
-                                        <td class="py-3 px-4 whitespace-nowrap">{{ $fmt($approx) }}</td>
-                                        <td class="py-3 px-4 whitespace-nowrap">{{ $b->first_seen_at ? $b->first_seen_at->format('Y-m-d H:i:s') : '—' }}</td>
-                                        <td class="py-3 px-4 whitespace-nowrap">{{ $b->last_seen_at ? $b->last_seen_at->format('Y-m-d H:i:s') : '—' }}</td>
-                                        <td class="py-3 px-4 whitespace-nowrap">{{ $b->last_offline_at ? $b->last_offline_at->format('Y-m-d H:i:s') : '—' }}</td>
-                                        <td class="py-3 px-4">{{ $b->lastVideo?->name ?? '—' }}</td>
-                                        <td class="py-3 px-4">
-                                            <a href="{{ $playerUrl }}" target="_blank" class="text-indigo-600 hover:underline">Abrir</a>
-                                        </td>
+                    <div class="mt-5">
+                        <div class="w-full overflow-x-auto rounded-xl border border-mist-200">
+                            <table class="min-w-full w-full text-sm">
+                                <thead class="bg-mist-50 text-mist-700">
+                                    <tr class="text-left border-b border-mist-200">
+                                        <th class="px-4 py-3 whitespace-nowrap">Código</th>
+                                        <th class="px-4 py-3 whitespace-nowrap">Sucursal</th>
+                                        <th class="px-4 py-3 whitespace-nowrap">Estado</th>
+                                        <th class="px-4 py-3 whitespace-nowrap">Tiempo en línea</th>
+                                        <th class="px-4 py-3 whitespace-nowrap">Conexión inicial</th>
+                                        <th class="px-4 py-3 whitespace-nowrap">Última señal</th>
+                                        <th class="px-4 py-3 whitespace-nowrap">Última desconexión</th>
+                                        <th class="px-4 py-3 whitespace-nowrap">Reproduciendo</th>
+                                        <th class="px-4 py-3 whitespace-nowrap text-right">Player</th>
                                     </tr>
-                                @empty
-                                    <tr>
-                                        <td class="py-10 text-center text-gray-500" colspan="9">
-                                            No hay sucursales registradas.
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
+                                </thead>
+
+                                <tbody id="branchesTbody" class="divide-y divide-mist-200 bg-white">
+                                    @foreach($branches as $b)
+                                        <tr class="hover:bg-mist-50/60">
+                                            <td class="px-4 py-3 font-semibold text-oxford-950 whitespace-nowrap">{{ $b->code }}</td>
+                                            <td class="px-4 py-3 whitespace-nowrap">{{ $b->name }}</td>
+                                            <td class="px-4 py-3 whitespace-nowrap">
+                                                <span class="ui-badge ui-badge-gray">—</span>
+                                            </td>
+                                            <td class="px-4 py-3 whitespace-nowrap">—</td>
+                                            <td class="px-4 py-3 whitespace-nowrap">{{ $b->first_seen_at ? $b->first_seen_at->format('Y-m-d H:i:s') : '—' }}</td>
+                                            <td class="px-4 py-3 whitespace-nowrap">{{ $b->last_seen_at ? $b->last_seen_at->format('Y-m-d H:i:s') : '—' }}</td>
+                                            <td class="px-4 py-3 whitespace-nowrap">{{ $b->last_offline_at ? $b->last_offline_at->format('Y-m-d H:i:s') : '—' }}</td>
+                                            <td class="px-4 py-3">{{ $b->lastVideo?->name ?? '—' }}</td>
+                                            <td class="px-4 py-3 whitespace-nowrap text-right">
+                                                <a class="ui-link font-semibold" href="{{ url('/s/'.$b->code) }}" target="_blank">Abrir</a>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+
                     </div>
 
                 </div>
@@ -122,11 +91,10 @@
                 }[m]));
             }
 
-            function badgeOnline(online) {
-                if (online) {
-                    return `<span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-800">Online</span>`;
-                }
-                return `<span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-700">Offline</span>`;
+            function badge(online) {
+                return online
+                    ? `<span class="ui-badge ui-badge-green">Online</span>`
+                    : `<span class="ui-badge ui-badge-gray">Offline</span>`;
             }
 
             async function refresh() {
@@ -135,35 +103,35 @@
                     if (!res.ok) throw new Error('status failed');
                     const json = await res.json();
 
-                    lastUpdated.textContent = `Actualizado: ${json.updated_at || '—'}`;
+                    lastUpdated.innerHTML = `Actualizado: <span class="font-semibold text-oxford-950">${esc(json.updated_at || '—')}</span>`;
 
-                    const rows = (json.branches || []).map(b => {
-                        return `
-                            <tr class="hover:bg-gray-50">
-                                <td class="py-3 px-4 font-medium text-gray-900">${esc(b.code)}</td>
-                                <td class="py-3 px-4">${esc(b.name)}</td>
-                                <td class="py-3 px-4">${badgeOnline(!!b.online)}</td>
-                                <td class="py-3 px-4 whitespace-nowrap">${fmtHHMMSS(b.approx_seconds)}</td>
-                                <td class="py-3 px-4 whitespace-nowrap">${esc(b.first_seen_at || '—')}</td>
-                                <td class="py-3 px-4 whitespace-nowrap">${esc(b.last_seen_at || '—')}</td>
-                                <td class="py-3 px-4 whitespace-nowrap">${esc(b.last_offline_at || '—')}</td>
-                                <td class="py-3 px-4">${esc(b.last_video_name || '—')}</td>
-                                <td class="py-3 px-4">
-                                    <a href="${esc(b.player_url)}" target="_blank" class="text-indigo-600 hover:underline">Abrir</a>
-                                </td>
-                            </tr>
-                        `;
-                    }).join('');
+                    const items = (json.branches || []).slice();
+
+                    const rows = items.map(b => `
+                        <tr class="hover:bg-mist-50/60">
+                            <td class="px-4 py-3 font-semibold text-oxford-950 whitespace-nowrap">${esc(b.code)}</td>
+                            <td class="px-4 py-3 whitespace-nowrap">${esc(b.name)}</td>
+                            <td class="px-4 py-3 whitespace-nowrap">${badge(!!b.online)}</td>
+                            <td class="px-4 py-3 whitespace-nowrap">${fmtHHMMSS(b.approx_seconds)}</td>
+                            <td class="px-4 py-3 whitespace-nowrap">${esc(b.first_seen_at || '—')}</td>
+                            <td class="px-4 py-3 whitespace-nowrap">${esc(b.last_seen_at || '—')}</td>
+                            <td class="px-4 py-3 whitespace-nowrap">${esc(b.last_offline_at || '—')}</td>
+                            <td class="px-4 py-3">${esc(b.last_video_name || '—')}</td>
+                            <td class="px-4 py-3 whitespace-nowrap text-right">
+                                <a href="${esc(b.player_url)}" target="_blank" class="ui-link font-semibold">Abrir</a>
+                            </td>
+                        </tr>
+                    `).join('');
 
                     tbody.innerHTML = rows || `
                         <tr>
-                            <td class="py-10 text-center text-gray-500" colspan="9">
+                            <td class="px-4 py-10 text-center text-mist-500" colspan="9">
                                 No hay sucursales registradas.
                             </td>
                         </tr>
                     `;
                 } catch (e) {
-                    // si falla, no rompemos nada; dejamos la tabla como estaba
+                    // si falla, no rompemos la tabla
                 }
             }
 

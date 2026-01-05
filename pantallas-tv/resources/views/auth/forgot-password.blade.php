@@ -1,25 +1,28 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
-    </div>
-
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
-
-    <form method="POST" action="{{ route('password.email') }}">
-        @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+    <div class="space-y-5">
+        <div class="ui-section">
+            <div class="ui-title">Recuperar contraseña</div>
+            <div class="ui-subtitle">Te enviaremos un link al correo para restablecer tu acceso.</div>
         </div>
 
-        <div class="flex items-center justify-end mt-4">
+        <x-auth-session-status :status="session('status')" />
+
+        <form method="POST" action="{{ route('password.email') }}" class="space-y-4">
+            @csrf
+
+            <div>
+                <label class="ui-label" for="email">Correo</label>
+                <input id="email" class="ui-input" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username">
+                <x-input-error :messages="$errors->get('email')" />
+            </div>
+
             <x-primary-button>
-                {{ __('Email Password Reset Link') }}
+                Enviar link
             </x-primary-button>
-        </div>
-    </form>
+
+            <div class="pt-2 text-sm text-mist-600">
+                <a class="ui-link font-semibold" href="{{ route('login') }}">Volver a login</a>
+            </div>
+        </form>
+    </div>
 </x-guest-layout>

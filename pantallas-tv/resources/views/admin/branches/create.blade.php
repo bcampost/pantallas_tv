@@ -1,50 +1,73 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Nueva sucursal
-        </h2>
+        <div class="text-gray-800 font-semibold">Panel</div>
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg">
-                <div class="p-6">
-                    <form method="POST" action="{{ route('admin.branches.store') }}" class="space-y-5">
-                        @csrf
+        <div class="ui-card">
+            <div class="p-6 space-y-5">
 
+                <x-page-header title="Nueva sucursal" subtitle="Crea una sucursal y genera su player público por código.">
+                    <x-button-link :href="route('admin.branches.index')" variant="secondary">
+                        Volver
+                    </x-button-link>
+                </x-page-header>
+
+                @if ($errors->any())
+                    <div class="rounded-xl border border-red-200/70 bg-red-50 p-4 text-red-800">
+                        <div class="font-semibold">Revisa los campos</div>
+                        <ul class="mt-2 list-disc pl-5 text-sm">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <form method="POST" action="{{ route('admin.branches.store') }}" class="space-y-5">
+                    @csrf
+
+                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700">Código (único)</label>
+                            <label class="ui-label">Código</label>
                             <input name="code" value="{{ old('code') }}"
-                                   class="mt-1 w-full rounded-lg border-gray-300"
-                                   placeholder="SUC001" required>
-                            @error('code') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                                   class="ui-input"
+                                   placeholder="Ej: SUC001"
+                                   required>
+                            <div class="ui-help">Sin espacios. Puedes usar letras, números, guión y guión bajo.</div>
                         </div>
 
                         <div>
-                            <label class="block text-sm font-medium text-gray-700">Nombre (único)</label>
+                            <label class="ui-label">Nombre</label>
                             <input name="name" value="{{ old('name') }}"
-                                   class="mt-1 w-full rounded-lg border-gray-300"
-                                   placeholder="Sucursal Centro" required>
-                            @error('name') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                                   class="ui-input"
+                                   placeholder="Ej: Sucursal Centro"
+                                   required>
+                            <div class="ui-help">Nombre visible en el panel.</div>
                         </div>
+                    </div>
 
-                        <div class="flex items-center gap-2">
-                            <input type="checkbox" name="is_active" value="1"
-                                   class="rounded border-gray-300" {{ old('is_active') ? 'checked' : '' }}>
-                            <label class="text-sm text-gray-700">Activa</label>
-                        </div>
+                    <div class="flex items-center gap-3">
+                        <input id="is_active" name="is_active" type="checkbox" value="1"
+                               class="rounded border-mist-200 text-oxford-950 focus:ring-oxford-300"
+                               {{ old('is_active', 1) ? 'checked' : '' }}>
+                        <label for="is_active" class="text-sm font-semibold text-oxford-950">
+                            Sucursal activa
+                        </label>
+                        <span class="text-xs text-mist-500">Si está inactiva, el player no carga.</span>
+                    </div>
 
-                        <div class="flex items-center justify-end gap-3">
-                            <a href="{{ route('admin.branches.index') }}"
-                               class="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200">
-                                Cancelar
-                            </a>
-                            <button class="px-4 py-2 rounded-lg bg-gray-900 text-white hover:bg-black">
-                                Guardar
-                            </button>
-                        </div>
-                    </form>
-                </div>
+                    <div class="flex items-center justify-end gap-2">
+                        <x-button-link :href="route('admin.branches.index')" variant="ghost">
+                            Cancelar
+                        </x-button-link>
+
+                        <x-button type="submit" variant="primary">
+                            Guardar sucursal
+                        </x-button>
+                    </div>
+                </form>
+
             </div>
         </div>
     </div>

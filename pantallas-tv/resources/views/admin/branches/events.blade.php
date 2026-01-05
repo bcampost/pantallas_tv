@@ -4,61 +4,73 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-2xl overflow-hidden">
-                <div class="p-6">
-                    <x-page-header :title="'Eventos — '.$branch->name">
-                        <a href="{{ route('admin.branches.index') }}"
-                           class="inline-flex items-center rounded-xl bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-200">
-                            Volver
-                        </a>
-                        <a href="{{ url('/s/'.$branch->code) }}" target="_blank"
-                           class="inline-flex items-center rounded-xl bg-black/5 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-black/10">
-                            Abrir Player
-                        </a>
-                    </x-page-header>
+        <div class="ui-card">
+            <div class="p-6 space-y-4">
 
-                    <div class="overflow-x-auto rounded-xl border border-gray-200">
-                        <table class="min-w-full text-sm">
-                            <thead class="bg-gray-50">
-                                <tr class="text-left text-gray-600 border-b">
-                                    <th class="py-3 px-4">Fecha</th>
-                                    <th class="py-3 px-4">Evento</th>
-                                    <th class="py-3 px-4">Video</th>
-                                    <th class="py-3 px-4">Mensaje</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y bg-white">
-                                @forelse($events as $e)
-                                    <tr class="hover:bg-gray-50">
-                                        <td class="py-3 px-4 whitespace-nowrap">
-                                            {{ $e->created_at->format('Y-m-d H:i:s') }}
-                                        </td>
-                                        <td class="py-3 px-4">
-                                            {{ $e->event_type }}
-                                        </td>
-                                        <td class="py-3 px-4">
-                                            {{ $e->video?->name ?? '—' }}
-                                        </td>
-                                        <td class="py-3 px-4">
-                                            {{ $e->message ?? '—' }}
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td class="py-10 text-center text-gray-500" colspan="4">
-                                            No hay eventos aún.
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
+                <x-page-header :title="'Eventos — '.$branch->name" subtitle="Registro de reproducción, errores y cambios relevantes.">
+                    <x-button-link :href="route('admin.branches.index')" variant="secondary">
+                        Volver
+                    </x-button-link>
 
-                    <div class="mt-4">
-                        {{ $events->links() }}
-                    </div>
+                    <x-button-link :href="route('admin.branches.playlist.edit', $branch)" variant="secondary">
+                        Playlist
+                    </x-button-link>
+
+                    <x-button-link :href="url('/s/'.$branch->code)" target="_blank" variant="primary">
+                        Abrir player
+                    </x-button-link>
+                </x-page-header>
+
+                <div class="ui-table-wrap scrollbar-thin">
+                    <table class="ui-table">
+                        <thead class="ui-thead">
+                        <tr>
+                            <th class="ui-th">Fecha</th>
+                            <th class="ui-th">Evento</th>
+                            <th class="ui-th">Video</th>
+                            <th class="ui-th">Mensaje</th>
+                        </tr>
+                        </thead>
+
+                        <tbody class="divide-y bg-white">
+                        @forelse($events as $e)
+                            <tr class="ui-tr">
+                                <td class="ui-td whitespace-nowrap">{{ $e->created_at->format('Y-m-d H:i:s') }}</td>
+
+                                <td class="ui-td">
+                                    @php
+                                        $t = $e->event_type;
+                                    @endphp
+
+                                    @if($t === 'playing')
+                                        <span class="ui-badge-blue">playing</span>
+                                    @elseif($t === 'ended')
+                                        <span class="ui-badge-gray">ended</span>
+                                    @elseif($t === 'error')
+                                        <span class="ui-badge" style="background:#fff1f2;border-color:rgba(254,202,202,.7);color:#991b1b;">error</span>
+                                    @else
+                                        <span class="ui-badge-gray">{{ $t }}</span>
+                                    @endif
+                                </td>
+
+                                <td class="ui-td">{{ $e->video?->name ?? '—' }}</td>
+                                <td class="ui-td text-mist-700">{{ $e->message ?? '—' }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td class="ui-td text-center text-mist-500" colspan="4">
+                                    Sin eventos registrados.
+                                </td>
+                            </tr>
+                        @endforelse
+                        </tbody>
+                    </table>
                 </div>
+
+                <div>
+                    {{ $events->links() }}
+                </div>
+
             </div>
         </div>
     </div>

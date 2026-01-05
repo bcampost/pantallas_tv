@@ -1,8 +1,18 @@
-@props(['href'])
+@props([
+  'variant' => 'primary', // primary|secondary|ghost|danger|warn
+])
 
-<a href="{{ $href }}"
-   {{ $attributes->merge([
-      'class' => 'inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm ring-1 ring-indigo-600/30 hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2'
-   ]) }}>
+@php
+  $map = [
+    'primary' => 'ui-btn-primary',
+    'secondary' => 'ui-btn-secondary',
+    'ghost' => 'ui-btn-ghost',
+    'danger' => 'ui-btn-danger',
+    'warn' => 'ui-btn-warn',
+  ];
+  $cls = $map[$variant] ?? $map['primary'];
+@endphp
+
+<a {{ $attributes->merge(['class' => $cls]) }}>
     {{ $slot }}
 </a>

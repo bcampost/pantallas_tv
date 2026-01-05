@@ -1,3 +1,116 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Fuente Inter (opcional) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@layer base {
+  html { font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji"; }
+  body { @apply bg-mist-50 text-mist-900 antialiased; }
+}
+
+/* Componentes UI (reusables) */
+@layer components {
+  .ui-shell {
+    @apply min-h-screen bg-[radial-gradient(1200px_circle_at_20%_-10%,rgba(20,30,51,0.10),transparent_55%),radial-gradient(900px_circle_at_90%_0%,rgba(20,30,51,0.08),transparent_50%)] bg-mist-50;
+  }
+
+  .ui-topbar {
+    @apply sticky top-0 z-40 border-b border-mist-200/70 bg-white/70 backdrop-blur-xl;
+  }
+
+  .ui-container {
+    @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .ui-card {
+    @apply rounded-xl3 bg-white shadow-soft border border-mist-200/70;
+  }
+
+  .ui-card-header {
+    @apply px-6 py-4 border-b border-mist-200/70 flex items-center justify-between;
+  }
+
+  .ui-title {
+    @apply text-lg font-semibold text-oxford-950 tracking-tight;
+  }
+
+  .ui-subtitle {
+    @apply text-sm text-mist-600;
+  }
+
+  .ui-divider {
+    @apply h-px bg-mist-200/70;
+  }
+
+  /* Botones */
+  .ui-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition
+           focus:outline-none focus:ring-2 focus:ring-oxford-300 focus:ring-offset-2 focus:ring-offset-white
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .ui-btn-primary {
+    @apply ui-btn bg-oxford-950 text-white hover:bg-oxford-900 shadow-soft inset-shadow-none;
+  }
+
+  .ui-btn-secondary {
+    @apply ui-btn bg-mist-100 text-oxford-950 hover:bg-mist-200 border border-mist-200/80;
+  }
+
+  .ui-btn-ghost {
+    @apply ui-btn bg-transparent text-oxford-950 hover:bg-mist-100;
+  }
+
+  .ui-btn-danger {
+    @apply ui-btn bg-red-50 text-red-700 hover:bg-red-100 border border-red-200/60;
+  }
+
+  .ui-btn-warn {
+    @apply ui-btn bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/60;
+  }
+
+  .ui-link {
+    @apply text-oxford-800 hover:text-oxford-950 hover:underline;
+  }
+
+  /* Inputs */
+  .ui-label { @apply block text-sm font-semibold text-oxford-950; }
+  .ui-help  { @apply mt-1 text-xs text-mist-500; }
+
+  .ui-input, .ui-select, .ui-textarea {
+    @apply mt-1 w-full rounded-xl border-mist-200 bg-white
+           focus:border-oxford-400 focus:ring-oxford-300;
+  }
+
+  .ui-textarea { @apply min-h-[110px]; }
+
+  /* Tabla */
+  .ui-table-wrap { @apply overflow-x-auto rounded-xl3 border border-mist-200/70 bg-white; }
+  .ui-table { @apply min-w-full text-sm; }
+  .ui-thead { @apply bg-mist-50 text-mist-600; }
+  .ui-th { @apply py-3 px-4 text-left font-semibold border-b border-mist-200/70; }
+  .ui-td { @apply py-3 px-4 border-b border-mist-200/60; }
+  .ui-tr { @apply hover:bg-mist-50/60 transition; }
+
+  /* Badges */
+  .ui-badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold border;
+  }
+  .ui-badge-green { @apply ui-badge bg-green-50 text-green-800 border-green-200/60; }
+  .ui-badge-gray  { @apply ui-badge bg-mist-100 text-mist-700 border-mist-200/60; }
+  .ui-badge-blue  { @apply ui-badge bg-oxford-50 text-oxford-800 border-oxford-200/60; }
+
+  /* Header sección */
+  .ui-section {
+    @apply flex flex-col gap-1;
+  }
+}
+
+/* Un toque: scrollbar discreta (opcional, no rompe) */
+@layer utilities {
+  .scrollbar-thin::-webkit-scrollbar { height: 10px; width: 10px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.18); border-radius: 999px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.06); }
+}

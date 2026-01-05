@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Branch;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class BranchController extends Controller
 {
@@ -72,7 +73,7 @@ class BranchController extends Controller
     }
 
     /**
-     * Forzar recarga remota de la pantalla
+     * Forzar recarga remota (una sucursal)
      */
     public function forceReload(Branch $branch)
     {
@@ -81,5 +82,19 @@ class BranchController extends Controller
 
         return redirect()->route('admin.branches.index')
             ->with('success', "Recarga enviada a {$branch->name}.");
+    }
+
+    /**
+     * ✅ Forzar recarga remota (todas)
+     */
+    public function forceReloadAll()
+    {
+        // incrementa en DB sin traer todos los registros
+        DB::table('branches')->update([
+            'reload_version' => DB::raw('COALESCE(reload_version, 1) + 1'),
+        ]);
+
+        return redirect()->route('admin.branches.index')
+            ->with('success', 'Recarga enviada a todas las sucursales.');
     }
 }

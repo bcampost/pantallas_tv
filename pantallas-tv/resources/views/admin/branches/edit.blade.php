@@ -1,64 +1,86 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Editar sucursal
-        </h2>
+        <div class="text-gray-800 font-semibold">Panel</div>
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg">
-                <div class="p-6">
-                    <form method="POST" action="{{ route('admin.branches.update', $branch) }}" class="space-y-5">
-                        @csrf
-                        @method('PUT')
+        <div class="ui-card">
+            <div class="p-6 space-y-5">
 
-                        <div class="p-4 rounded-lg bg-gray-50 border">
-                            <div class="text-sm text-gray-600">URL pública</div>
-                            <a class="text-blue-600 hover:underline break-all"
-                               href="{{ url('/s/'.$branch->token) }}" target="_blank">
-                                {{ url('/s/'.$branch->token) }}
-                            </a>
-                            <div class="text-xs text-gray-500 mt-1">El token no cambia.</div>
-                        </div>
+                <x-page-header :title="'Editar sucursal — '.$branch->name" subtitle="Actualiza el código, nombre y estado.">
+                    <x-button-link :href="route('admin.branches.index')" variant="secondary">
+                        Volver
+                    </x-button-link>
 
+                    <x-button-link :href="url('/s/'.$branch->code)" target="_blank" variant="primary">
+                        Abrir player
+                    </x-button-link>
+
+                    <x-button-link :href="route('admin.branches.playlist.edit', $branch)" variant="secondary">
+                        Playlist
+                    </x-button-link>
+                </x-page-header>
+
+                @if ($errors->any())
+                    <div class="rounded-xl border border-red-200/70 bg-red-50 p-4 text-red-800">
+                        <div class="font-semibold">Revisa los campos</div>
+                        <ul class="mt-2 list-disc pl-5 text-sm">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <form method="POST" action="{{ route('admin.branches.update', $branch) }}" class="space-y-5">
+                    @csrf
+                    @method('PUT')
+
+                    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700">Código (único)</label>
+                            <label class="ui-label">Código</label>
                             <input name="code" value="{{ old('code', $branch->code) }}"
-                                   class="mt-1 w-full rounded-lg border-gray-300"
+                                   class="ui-input"
                                    required>
-                            @error('code') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
+                            <div class="ui-help">Este código se usa en la URL: <span class="font-semibold">{{ url('/s/'.$branch->code) }}</span></div>
                         </div>
 
                         <div>
-                            <label class="block text-sm font-medium text-gray-700">Nombre (único)</label>
+                            <label class="ui-label">Nombre</label>
                             <input name="name" value="{{ old('name', $branch->name) }}"
-                                   class="mt-1 w-full rounded-lg border-gray-300"
+                                   class="ui-input"
                                    required>
-                            @error('name') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                         </div>
+                    </div>
 
-                        <div class="flex items-center gap-2">
-                            <input type="checkbox" name="is_active" value="1"
-                                   class="rounded border-gray-300" {{ old('is_active', $branch->is_active) ? 'checked' : '' }}>
-                            <label class="text-sm text-gray-700">Activa</label>
+                    <div class="flex items-center gap-3">
+                        <input id="is_active" name="is_active" type="checkbox" value="1"
+                               class="rounded border-mist-200 text-oxford-950 focus:ring-oxford-300"
+                               {{ old('is_active', $branch->is_active) ? 'checked' : '' }}>
+                        <label for="is_active" class="text-sm font-semibold text-oxford-950">
+                            Sucursal activa
+                        </label>
+                    </div>
+
+                    <div class="rounded-xl border border-mist-200/70 bg-mist-50 p-4">
+                        <div class="text-sm font-semibold text-oxford-950">Información de player</div>
+                        <div class="mt-2 text-sm text-mist-700">
+                            <div><span class="text-mist-500">URL pública:</span> <a class="ui-link" href="{{ url('/s/'.$branch->code) }}" target="_blank">{{ url('/s/'.$branch->code) }}</a></div>
+                            <div class="mt-1"><span class="text-mist-500">Última señal:</span> {{ $branch->last_seen_at ? $branch->last_seen_at->format('Y-m-d H:i:s') : 'Nunca' }}</div>
                         </div>
+                    </div>
 
-                        <div class="flex items-center justify-end gap-3">
-                            <a href="{{ route('admin.branches.index') }}"
-                               class="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200">
-                                Volver
-                            </a>
-                            <button class="px-4 py-2 rounded-lg bg-gray-900 text-white hover:bg-black">
-                                Guardar cambios
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+                    <div class="flex items-center justify-end gap-2">
+                        <x-button-link :href="route('admin.branches.index')" variant="ghost">
+                            Cancelar
+                        </x-button-link>
 
-            <div class="mt-4 text-xs text-gray-500">
-                Tip: usa códigos tipo SUC001, SUC002… para mantener orden.
+                        <x-button type="submit" variant="primary">
+                            Guardar cambios
+                        </x-button>
+                    </div>
+                </form>
+
             </div>
         </div>
     </div>

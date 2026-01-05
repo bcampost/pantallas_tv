@@ -4,77 +4,74 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-6xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-2xl overflow-hidden">
+        <div class="mx-auto w-full px-4 sm:px-6 lg:px-10">
+            <div class="bg-white shadow-soft sm:rounded-2xl overflow-hidden">
                 <div class="p-6">
-                    <x-page-header title="Videos">
-                        <x-button-link :href="route('admin.videos.create')">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <div class="text-lg font-semibold text-oxford-950">Videos</div>
+                            <div class="mt-1 text-sm text-mist-600">Administra tu catálogo de MP4.</div>
+                        </div>
+
+                        <a href="{{ route('admin.videos.create') }}" class="ui-btn-primary">
                             + Nuevo video
-                        </x-button-link>
-                    </x-page-header>
+                        </a>
+                    </div>
 
                     @if(session('success'))
-                        <div class="mb-4 p-4 rounded-xl bg-green-50 text-green-800 border border-green-200">
+                        <div class="mt-4 rounded-xl border border-green-200/70 bg-green-50 p-4 text-green-800">
                             {{ session('success') }}
                         </div>
                     @endif
 
-                    <div class="overflow-x-auto rounded-xl border border-gray-200">
-                        <table class="min-w-full text-sm">
-                            <thead class="bg-gray-50">
-                                <tr class="text-left text-gray-600 border-b">
-                                    <th class="py-3 px-4">Código</th>
-                                    <th class="py-3 px-4">Nombre</th>
-                                    <th class="py-3 px-4">Estado</th>
-                                    <th class="py-3 px-4">Archivo</th>
-                                    <th class="py-3 px-4 text-right">Acciones</th>
+                    <div class="mt-5 w-full overflow-x-auto rounded-xl border border-mist-200">
+                        <table class="min-w-full w-full text-sm">
+                            <thead class="bg-mist-50 text-mist-700">
+                                <tr class="text-left border-b border-mist-200">
+                                    <th class="px-4 py-3 whitespace-nowrap">Código</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Nombre</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Activo</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Archivo</th>
+                                    <th class="px-4 py-3 whitespace-nowrap text-right">Acciones</th>
                                 </tr>
                             </thead>
 
-                            <tbody class="divide-y bg-white">
+                            <tbody class="divide-y divide-mist-200 bg-white">
                                 @forelse($videos as $v)
-                                    <tr class="hover:bg-gray-50">
-                                        <td class="py-3 px-4 font-medium text-gray-900">{{ $v->code }}</td>
-                                        <td class="py-3 px-4">{{ $v->name }}</td>
-                                        <td class="py-3 px-4">
+                                    <tr class="hover:bg-mist-50/60">
+                                        <td class="px-4 py-3 font-semibold text-oxford-950 whitespace-nowrap">{{ $v->code }}</td>
+                                        <td class="px-4 py-3">{{ $v->name }}</td>
+
+                                        <td class="px-4 py-3 whitespace-nowrap">
                                             @if($v->is_active)
-                                                <span class="inline-flex items-center rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-800">
-                                                    Activo
-                                                </span>
+                                                <span class="ui-badge ui-badge-green">Activo</span>
                                             @else
-                                                <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-700">
-                                                    Inactivo
-                                                </span>
+                                                <span class="ui-badge ui-badge-gray">Inactivo</span>
                                             @endif
                                         </td>
-                                        <td class="py-3 px-4">
-                                            <a class="text-indigo-600 hover:underline"
-                                               href="{{ $v->public_url }}" target="_blank">
-                                                Ver MP4
-                                            </a>
-                                            <div class="text-xs text-gray-500 break-all">{{ $v->original_name }}</div>
-                                        </td>
-                                        <td class="py-3 px-4 text-right whitespace-nowrap">
-                                            <a href="{{ route('admin.videos.edit', $v) }}"
-                                               class="inline-flex items-center rounded-xl bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-800 hover:bg-gray-200">
-                                                Editar
-                                            </a>
 
-                                            <form action="{{ route('admin.videos.destroy', $v) }}"
-                                                  method="POST" class="inline"
-                                                  onsubmit="return confirm('¿Eliminar video? Esto borrará el archivo.')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button class="inline-flex items-center rounded-xl bg-red-100 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-200">
-                                                    Eliminar
-                                                </button>
-                                            </form>
+                                        <td class="px-4 py-3 whitespace-nowrap">
+                                            <a class="ui-link font-semibold" href="{{ $v->public_url }}" target="_blank">Ver MP4</a>
+                                        </td>
+
+                                        <td class="px-4 py-3 whitespace-nowrap text-right">
+                                            <div class="inline-flex items-center gap-2">
+                                                <a class="ui-btn-secondary" href="{{ route('admin.videos.edit', $v) }}">Editar</a>
+
+                                                <form method="POST" action="{{ route('admin.videos.destroy', $v) }}"
+                                                      onsubmit="return confirm('¿Eliminar el video {{ $v->code }}?');"
+                                                      class="inline">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="ui-btn-danger">Eliminar</button>
+                                                </form>
+                                            </div>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td class="py-10 text-center text-gray-500" colspan="5">
-                                            No hay videos aún.
+                                        <td colspan="5" class="px-4 py-10 text-center text-mist-500">
+                                            No hay videos registrados.
                                         </td>
                                     </tr>
                                 @endforelse
@@ -82,9 +79,12 @@
                         </table>
                     </div>
 
-                    <div class="mt-4">
-                        {{ $videos->links() }}
-                    </div>
+                    @if(method_exists($videos, 'links'))
+                        <div class="mt-4">
+                            {{ $videos->links() }}
+                        </div>
+                    @endif
+
                 </div>
             </div>
         </div>
