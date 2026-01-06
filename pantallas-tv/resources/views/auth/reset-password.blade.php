@@ -1,36 +1,71 @@
 <x-guest-layout>
-    <div class="space-y-5">
-        <div class="ui-section">
-            <div class="ui-title">Restablecer contraseña</div>
-            <div class="ui-subtitle">Define una nueva contraseña segura.</div>
+    <div class="space-y-5 text-center">
+        <div>
+            <div class="text-2xl font-semibold text-oxford-950 tracking-tight">Restablecer contraseña</div>
+            <div class="mt-1 text-sm text-mist-600">
+                Crea una nueva contraseña para tu cuenta.
+            </div>
         </div>
+
+        @if ($errors->any())
+            <div style="max-width: 420px; margin: 0 auto;"
+                 class="rounded-xl border border-red-200/70 bg-red-50 p-4 text-red-800 text-left">
+                <div class="text-sm font-semibold">Revisa tus datos</div>
+                <div class="mt-1 text-sm">Hay campos con error.</div>
+            </div>
+        @endif
 
         <form method="POST" action="{{ route('password.store') }}" class="space-y-4">
             @csrf
 
             <input type="hidden" name="token" value="{{ $request->route('token') }}">
 
-            <div>
-                <label class="ui-label" for="email">Correo</label>
-                <input id="email" class="ui-input" type="email" name="email" value="{{ old('email', $request->email) }}" required autofocus autocomplete="username">
-                <x-input-error :messages="$errors->get('email')" />
-            </div>
+            <div style="max-width: 420px; margin: 0 auto;" class="space-y-4">
+                <div>
+                    <label class="ui-label text-center block" for="email">Correo</label>
+                    <input id="email"
+                           class="ui-input w-full"
+                           type="email"
+                           name="email"
+                           value="{{ old('email', $request->email) }}"
+                           required
+                           autocomplete="username"
+                           placeholder="admin@correo.com">
+                    <x-input-error :messages="$errors->get('email')" />
+                </div>
 
-            <div>
-                <label class="ui-label" for="password">Nueva contraseña</label>
-                <input id="password" class="ui-input" type="password" name="password" required autocomplete="new-password">
-                <x-input-error :messages="$errors->get('password')" />
-            </div>
+                <div>
+                    <label class="ui-label text-center block" for="password">Nueva contraseña</label>
+                    <input id="password"
+                           class="ui-input w-full"
+                           type="password"
+                           name="password"
+                           required
+                           autocomplete="new-password"
+                           placeholder="••••••••">
+                    <x-input-error :messages="$errors->get('password')" />
+                </div>
 
-            <div>
-                <label class="ui-label" for="password_confirmation">Confirmar contraseña</label>
-                <input id="password_confirmation" class="ui-input" type="password" name="password_confirmation" required autocomplete="new-password">
-                <x-input-error :messages="$errors->get('password_confirmation')" />
-            </div>
+                <div>
+                    <label class="ui-label text-center block" for="password_confirmation">Confirmar contraseña</label>
+                    <input id="password_confirmation"
+                           class="ui-input w-full"
+                           type="password"
+                           name="password_confirmation"
+                           required
+                           autocomplete="new-password"
+                           placeholder="••••••••">
+                    <x-input-error :messages="$errors->get('password_confirmation')" />
+                </div>
 
-            <x-primary-button>
-                Guardar contraseña
-            </x-primary-button>
+                <button type="submit" class="ui-btn-primary" style="width:100%; padding-top:10px; padding-bottom:10px;">
+                    Guardar contraseña
+                </button>
+
+                <div class="pt-1 text-sm text-mist-600">
+                    <a class="ui-link font-semibold" href="{{ route('login') }}">Volver al login</a>
+                </div>
+            </div>
         </form>
     </div>
 </x-guest-layout>

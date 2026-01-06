@@ -11,8 +11,12 @@ use App\Http\Controllers\Admin\ScreenEventController;
 use App\Models\Branch;
 
 Route::get('/', function () {
-    return view('welcome');
+    return auth()->check()
+        ? redirect()->route('dashboard')
+        : redirect()->route('login');
 });
+
+
 
 /**
  * Dashboard (vista)

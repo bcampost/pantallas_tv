@@ -1,3 +1,5 @@
+{{-- resources/views/admin/events/index.blade.php --}}
+
 <x-app-layout>
     <x-slot name="header">
         <div class="text-gray-800 font-semibold">Panel</div>
@@ -14,7 +16,8 @@
                         </div>
                     </div>
 
-                    <form method="GET" class="mt-4 flex flex-wrap items-end gap-3">
+                    {{-- Filtros --}}
+                    <form method="GET" action="{{ route('admin.events.index') }}" class="mt-4 flex flex-wrap items-end gap-3">
                         <div>
                             <label class="ui-label block">Sucursal</label>
                             <select name="code" class="ui-input" style="width:220px;">
@@ -37,10 +40,15 @@
                             </select>
                         </div>
 
-                        <button class="ui-btn-secondary" type="submit">Filtrar</button>
-                        <a class="ui-btn-ghost" href="{{ route('admin.events.index') }}">Limpiar</a>
+                        <div class="flex items-end gap-2">
+                            <button class="ui-btn-secondary" type="submit">Filtrar</button>
+
+                            {{-- ✅ Limpiar REAL: redirige a la ruta base sin querystring --}}
+                            <a class="ui-btn-ghost" href="{{ route('admin.events.index') }}">Limpiar</a>
+                        </div>
                     </form>
 
+                    {{-- Tabla --}}
                     <div class="mt-5 w-full overflow-x-auto rounded-xl border border-mist-200">
                         <table class="min-w-full w-full text-sm">
                             <thead class="bg-mist-50 text-mist-700">
@@ -52,24 +60,29 @@
                                     <th class="px-4 py-3">Mensaje</th>
                                 </tr>
                             </thead>
+
                             <tbody class="divide-y divide-mist-200 bg-white">
                                 @forelse($events as $e)
                                     <tr class="hover:bg-mist-50/60">
                                         <td class="px-4 py-3 whitespace-nowrap">
                                             {{ $e->created_at?->format('Y-m-d H:i:s') }}
                                         </td>
+
                                         <td class="px-4 py-3 whitespace-nowrap">
                                             <span class="font-semibold text-oxford-950">{{ $e->branch?->code }}</span>
                                             <span class="text-mist-600">— {{ $e->branch?->name }}</span>
                                         </td>
+
                                         <td class="px-4 py-3 whitespace-nowrap">
                                             <span class="ui-badge {{ $e->event_type === 'error' ? 'ui-badge-red' : 'ui-badge-gray' }}">
                                                 {{ $e->event_type }}
                                             </span>
                                         </td>
+
                                         <td class="px-4 py-3 whitespace-nowrap">
                                             {{ $e->video?->name ?? '—' }}
                                         </td>
+
                                         <td class="px-4 py-3">
                                             <span class="text-mist-700">{{ $e->message ?? '—' }}</span>
                                         </td>

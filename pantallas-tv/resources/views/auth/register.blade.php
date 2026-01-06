@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <div class="space-y-6 text-center">
+    <div class="space-y-5 text-center">
         <div>
             <div class="text-2xl font-semibold text-oxford-950 tracking-tight">Crear cuenta</div>
             <div class="mt-1 text-sm text-mist-600">
@@ -8,7 +8,8 @@
         </div>
 
         @if ($errors->any())
-            <div class="mx-auto max-w-sm rounded-xl border border-red-200/70 bg-red-50 p-4 text-red-800 text-left">
+            <div style="max-width: 420px; margin: 0 auto;"
+                 class="rounded-xl border border-red-200/70 bg-red-50 p-4 text-red-800 text-left">
                 <div class="text-sm font-semibold">Revisa tus datos</div>
                 <div class="mt-1 text-sm">Hay campos con error.</div>
             </div>
@@ -17,7 +18,8 @@
         <form method="POST" action="{{ route('register') }}" class="space-y-4">
             @csrf
 
-            <div class="mx-auto w-full max-w-sm space-y-4 text-left">
+            <!-- MISMO ANCHO que login -->
+            <div style="max-width: 420px; margin: 0 auto;" class="space-y-4">
                 <div>
                     <label class="ui-label text-center block" for="name">Nombre</label>
                     <input id="name"
@@ -69,14 +71,14 @@
                     <x-input-error :messages="$errors->get('password_confirmation')" />
                 </div>
 
-                <button type="submit" class="ui-btn-primary w-full py-2.5">
+                <button type="submit" class="ui-btn-primary" style="width:100%; padding-top:10px; padding-bottom:10px;">
                     Crear cuenta
                 </button>
-            </div>
 
-            <div class="pt-1 text-sm text-mist-600">
-                ¿Ya tienes cuenta?
-                <a class="ui-link font-semibold" href="{{ route('login') }}">Iniciar sesión</a>
+                <div class="pt-1 text-sm text-mist-600">
+                    ¿Ya tienes cuenta?
+                    <a class="ui-link font-semibold" href="{{ route('login') }}">Iniciar sesión</a>
+                </div>
             </div>
         </form>
     </div>

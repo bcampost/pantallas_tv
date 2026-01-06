@@ -40,7 +40,6 @@
                                     <th class="px-4 py-3 whitespace-nowrap">Código</th>
                                     <th class="px-4 py-3 whitespace-nowrap">Nombre</th>
                                     <th class="px-4 py-3 whitespace-nowrap">Activa</th>
-                                    <th class="px-4 py-3 whitespace-nowrap">Pantalla</th>
                                     <th class="px-4 py-3 whitespace-nowrap">Última señal</th>
                                     <th class="px-4 py-3 whitespace-nowrap">Reproduciendo</th>
                                     <th class="px-4 py-3 whitespace-nowrap">URL pública</th>
@@ -63,14 +62,6 @@
                                         </td>
 
                                         <td class="px-4 py-3 whitespace-nowrap">
-                                            @if($b->is_online ?? false)
-                                                <span class="ui-badge ui-badge-green">Online</span>
-                                            @else
-                                                <span class="ui-badge ui-badge-gray">Offline</span>
-                                            @endif
-                                        </td>
-
-                                        <td class="px-4 py-3 whitespace-nowrap">
                                             {{ $b->last_seen_at ? $b->last_seen_at->diffForHumans() : 'Nunca' }}
                                         </td>
 
@@ -86,11 +77,14 @@
                                             <div class="inline-flex items-center gap-2">
                                                 <a class="ui-btn-soft" href="{{ url('/s/'.$b->code) }}" target="_blank">Abrir</a>
 
-                                                <button type="button"
-                                                        class="ui-btn-soft"
-                                                        onclick="navigator.clipboard.writeText(@json(url('/s/'.$b->code))); this.innerText='Copiado'; setTimeout(()=>this.innerText='Copiar URL',900);">
-                                                    Copiar URL
-                                                </button>
+                                                    <button type="button"
+                                                            class="ui-btn-soft js-copy"
+                                                            data-copy="{{ url('/s/'.$b->code) }}"
+                                                            data-label="Copiar URL"
+                                                            data-copied="Copiado">
+                                                        Copiar URL
+                                                    </button>
+
 
                                                 <a class="ui-btn-secondary" href="{{ route('admin.branches.edit', $b) }}">Editar</a>
 
@@ -126,3 +120,98 @@
         </div>
     </div>
 </x-app-layout>
+
+<script>
+(function () {
+    function qsa(selector) {
+        if (document.querySelectorAll) return document.querySelectorAll(selector);
+
+        // Fallback viejo: buscar por clase
+        var all = document.getElementsByTagName('button');
+        var out = [];
+        for (var i = 0; i < all.length; i++) {
+            var cls = all[i].className || '';
+            if ((' ' + cls + ' ').indexOf(' js-copy ') !== -1) out.push(all[i]);
+        }
+        return out;
+    }
+
+    function copyFallback(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '-9999px';
+        ta.style.opacity = '0';
+
+        document.body.appendChild(ta);
+
+        // iOS/Safari support
+        ta.focus();
+        ta.select();
+        try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+
+        document.body.removeChild(ta);
+        return ok;
+    }
+
+    function copyText(text, done) {
+        try {
+            if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+                var p = navigator.clipboard.writeText(text);
+                if (p && p.then) {
+                    p.then(function () { done(true); }, function () { done(copyFallback(text)); });
+                    return;
+                }
+            }
+        } catch (e) {}
+        done(copyFallback(text));
+    }
+
+    function onCopyClick(ev) {
+        ev = ev || window.event;
+        var btn = ev.currentTarget || ev.srcElement;
+        if (!btn) return false;
+
+        var text = btn.getAttribute('data-copy') || '';
+        if (!text) return false;
+
+        var label = btn.getAttribute('data-label') || btn.innerHTML;
+        var copied = btn.getAttribute('data-copied') || 'Copiado';
+
+        btn.innerHTML = copied;
+
+        copyText(text, function (ok) {
+            if (!ok) btn.innerHTML = 'No se pudo';
+            setTimeout(function () { btn.innerHTML = label; }, ok ? 900 : 1200);
+        });
+
+        if (ev.preventDefault) ev.preventDefault();
+        ev.returnValue = false;
+        return false;
+    }
+
+    function bind(btn) {
+        if (btn.addEventListener) btn.addEventListener('click', onCopyClick, false);
+        else if (btn.attachEvent) btn.attachEvent('onclick', onCopyClick);
+        else btn.onclick = onCopyClick;
+    }
+
+    function init() {
+        var btns = qsa('.js-copy');
+        for (var i = 0; i < btns.length; i++) bind(btns[i]);
+    }
+
+    if (document.readyState === 'loading') {
+        if (document.addEventListener) document.addEventListener('DOMContentLoaded', init);
+        else if (window.attachEvent) window.attachEvent('onload', init);
+        else window.onload = init;
+    } else {
+        init();
+    }
+})();
+</script>
